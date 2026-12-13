@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import test from "node:test";
+import { hoursSince } from "../src/format.js";
 import { buildMaintenanceReport } from "../src/report.js";
+import { isOverdueFor } from "../src/week.js";
 
 const now = "2026-11-24T12:00:00Z";
 const requests = JSON.parse(
@@ -49,4 +51,37 @@ test("an invalid date identifies the request", () => {
       ),
     /Invalid date in request MR-104/,
   );
+});
+
+test("age thresholds promote low-impact requests to MEDIUM and HIGH", () => {
+  const mediumAgeRequest = {
+    id: "MR-201",
+    title: "Tighten hinge",
+    createdAt: "2026-11-23T12:00:00Z",
+    status: "open",
+    impact: "low",
+  };
+  const highAgeRequest = {
+    id: "MR-202",
+    title: "Patch ceiling tile",
+    createdAt: "2026-11-21T12:00:00Z",
+    status: "open",
+    impact: "low",
+  };
+
+  const report = buildMaintenanceReport([mediumAgeRequest, highAgeRequest], now);
+  assert.match(report, /MR-202 \| HIGH \| Open \| 72h/);
+  assert.match(report, /MR-201 \| MEDIUM \| Open \| 24h/);
+});
+
+test("hoursSince and isOverdueFor share consistent boundary handling", () => {
+  const expectedBoundaryHours = 24;
+  assert.equal(hoursSince("2026-11-23T12:00:00Z", now), expectedBoundaryHours);
+  assert.equal(isOverdueFor("2026-11-23T12:00:00Z", now, "open"), true);
+  assert.equal(isOverdueFor("2026-11-23T12:00:01Z", now, "open"), false);
+  assert.equal(isOverdueFor("invalid-date", now, "open"), false);
+});
+
+test("non-array requests input throws a TypeError", () => {
+  assert.throws(() => buildMaintenanceReport(null, now), TypeError);
 });
