@@ -1,0 +1,19 @@
+
+> cs360-assignment6-starter@1.0.0 test
+> node --test
+
+✔ the sample report keeps its current text (0.7688ms)
+✔ a high-impact request is high priority even when it is new (0.3392ms)
+✔ done requests do not count as overdue (0.1419ms)
+✔ an invalid date identifies the request (0.5236ms)
+✔ age thresholds promote low-impact requests to MEDIUM and HIGH (0.1872ms)
+✔ hoursSince and isOverdueFor share consistent boundary handling (0.1097ms)
+✔ non-array requests input throws a TypeError (0.0908ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 70.8672
